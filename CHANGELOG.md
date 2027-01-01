@@ -1,40 +1,39 @@
 # Release notes
 
-## RedShift Lab v1.0.1
-
-### ✨ New
-- **Preview box:** draw a box on an image, and processes are previewed only in it, next to the unchanged rest of the image. Apply still changes the whole image
-- **Larger previews:** LRGB combine, Narrowband combine, Continuum subtraction, Mosaic, HDR combine, Blend, Weighted Blend and Pixel math can be maximised, with a large preview beside their settings
-- **Zoom in previews:** zoom and move the preview in those windows, down to single pixels in full detail
-- **Blend modes by keyboard:** the up and down arrow keys go through the modes while the Blend window is in front
-- **Pixel math:** Add integer adds a number to type in, with any value. Add number is now Add float, and the formula box is taller
-- **Star repair** is now in the Processing menu and in the top bar
-
-## RedShift Lab v1.0.0, Andromeda
+## RedShift Lab v1.0.1, Andromeda
 
 **RedShift Lab** is a desktop app for astrophotography. It takes you from the raw frames of your camera to a finished image: calibrate, align and stack your lights, then stretch, clean up, sharpen and combine the results, all in one place. You work on an open board with as many images and tools side by side as you like, and see most changes live before you apply them. Your original files are never modified: every edit is kept as a step that you can undo, even after you close the file and open it again.
 
-This is the first release. 🎉
+This is the first full release. 🎉
 
 ### ✨ Features
 
 **📚 Integration**
 - **Advanced Frame Integration** guides you from a folder of frames to a finished stack, one step at a time: sorting, calibration, registration, measuring, correction, framing and stacking
 - **Quick Frame Integration** runs the same steps with one click
+- **Advanced Comet Integration** finds the comet on your lights and makes two stacks from them: one with a sharp comet, and one with sharp stars
 - Works with mono and colour cameras, with or without darks, flats and bias
 - Every step is also available on its own: master frames, calibration, registration, normalization and stacking
 
 **🎨 Stretch and colour**
+- **Automatic stretch and enhance** takes a linear colour image to a finished look in one step, with real star colours
+- **Star colour calibration** gives your image its real colours, by comparing its stars with what the Gaia space telescope measured
 - Auto stretch, Histogram, Curves and GHS (Generalized Hyperbolic Stretch)
-- Light & Color, with the sliders you know from photo editors
+- Light & color, with the sliders you know from photo editors, and Selective color, to change one range of colours and leave the others alone
 - Green and magenta removal, and Colorize for mono images
 
 **🧹 Clean up and sharpen**
 - Background extraction for gradients, and a one-click neutral sky
-- Noise reduction, deconvolution, wavelet sharpening, local contrast, convolution and morphology
+- **Noise reduction** without AI, which keeps faint stars and leaves no streaks in the sky
+- **Deconvolution**, which can also make trailed stars round again
+- Banding removal, for the lines and bands that some cameras leave
+- Wavelet sharpening, local contrast, convolution and morphology
+- Glow, Dark structures and HDR detail, for the finishing touches on nebulae, dust lanes and bright cores
+- Comet rotational gradient, which shows the jets that a bright coma hides
 - Masks, to decide where a process works
 - Uses NoiseXTerminator, BlurXTerminator and StarXTerminator, if you have them installed with your own license from RC-Astro
-- Uses the AI models of GraXpert, if you have downloaded them there
+- Uses the AI models of GraXpert for noise and gradients, if you have downloaded them there
+- Uses StarNet to remove stars, if you have installed it
 
 **🧩 Combine**
 - LRGB and narrowband combine, continuum subtraction and channel extraction
@@ -42,6 +41,7 @@ This is the first release. 🎉
 - Blend modes, weighted blend, matching of linear brightness, and pixel math with your own formulas
 
 **🔭 Analyse**
+- **Image Explorer** shows which galaxies, nebulae, clusters, quasars and supernovae are on your image, and how far away they are
 - Plate solving that works offline, after one download of the star catalogue (1.45 GB)
 - Star measurements, and Image Analysis for tilt, field curvature, collimation and vignetting
 - **Blink**, to compare many frames and find the bad ones
@@ -49,6 +49,9 @@ This is the first release. 🎉
 - FITS Header Editor, also for many files at once
 
 **⚡ Workflow**
+- **Preview box:** draw a box on an image to preview a process only there, next to the unchanged rest
+- Large previews for everything that combines images, which you can zoom down to single pixels
+- **Autosave and Recovery:** every two minutes the app notes what you did. After a crash, Recovery does it all again from your original files
 - Projects keep your whole workspace in one file: images, history, windows and settings
 - Recipes and Image Bundle apply the same steps to many images
 - Five boards, three styles and eight colour themes, each in light and dark
@@ -77,13 +80,8 @@ After that it opens like any other app. A new version may have to be allowed aga
 ### ⚠️ Good to know
 
 - Tools with a small red dot are experimental. They work, but are still being tested and may change.
-- Star colour calibration with Gaia doesn't work properly in this version. Use Neutral sky for now.
-- There is no autosave, so save your project now and then.
-- Your images never leave your computer. The internet is only used to download star data.
+- Star colour calibration needs a plate solved image, and the internet for each new part of the sky.
+- An autosave has no images in it, only what you did. Keep your original files, and still save your project now and then.
+- Your images never leave your computer. The internet is only used to look up and download data about the sky.
+- The image processing code is open source under GPL-3.0, in this repository. The app itself is not.
 
-### 🔐 Checksum (SHA-256)
-
-```
-21bbec91a9bdf51a591fa1c37671737c1a4950f033382cc2daf26b5c31bc00b9  RedShift.Lab_1.0.0_x64-setup.exe
-74ab3d96de926411495103a5ca7bad557865c36d2dd06cdaa9a7bda2ea2581ca  RedShift.Lab_1.0.0_aarch64.dmg
-```
