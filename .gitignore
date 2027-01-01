@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Numba
+*.nbi
+*.nbc
+
+# Images and projects
+*.redshift
+*.redproject
+*.redcrumbs
+*.tif
+*.tiff
+*.fit
+*.fits
+*.fts
+*.fz
+*.xisf
+
+# AI models
+*.onnx
+
+# Secrets and logs
+.env
+.env.*
+*.log
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
