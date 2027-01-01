@@ -20,3 +20,8 @@ None of these are included. The code only runs them if you have installed them y
 - [GraXpert](https://graxpert.com): its AI models for background extraction and noise reduction. They are under CC BY-NC-SA 4.0 and must not be used commercially. See `licenses/`.
 - [StarNet](https://www.starnetastro.com) by Mikita Misiura.
 - NoiseXTerminator, BlurXTerminator and StarXTerminator by [RC-Astro](https://www.rc-astro.com).
+
+## Ideas and formats of others
+These programs are neither included nor run, and none of their code is used.
+- [Siril](https://siril.org): its Dynamic PSF tool gave the idea for the table of star profiles.
+- [PixInsight](https://pixinsight.com): its published XISF 1.0 specification is what the reading and writing of XISF files follows.
