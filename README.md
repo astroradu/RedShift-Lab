@@ -7,9 +7,9 @@ The image processing of RedShift Lab, a desktop app for astrophotography: everyt
 | Folder in `src/redshift_lab` | What it does |
 |---|---|
 | `integration`, `registration`, `correction`, `stacking`, `frames` | From raw frames to a stack: calibration, alignment, correction of gradients, stacking |
-| `comet`, `panels`, `hdr` | Comet stacks, mosaics, and HDR from long and short exposures |
-| `background`, `neutralize`, `starcolour`, `astrometry` | Gradients, neutral sky, colour calibration with Gaia, plate solving |
-| `denoise`, `sharpen`, `convolution`, `morphology`, `equalize` | Noise reduction, deconvolution, wavelets, local contrast |
+| `comet`, `rotational`, `panels`, `hdr` | Comet stacks, the jets of comets, mosaics, and HDR from long and short exposures |
+| `background`, `neutralize`, `starcolour`, `astrometry`, `enhance` | Gradients, neutral sky, colour calibration with Gaia, plate solving, automatic stretch |
+| `denoise`, `banding`, `sharpen`, `convolution`, `morphology`, `equalize`, `finishing` | Noise reduction, bands of the camera, deconvolution, wavelets, local contrast, glow, dark structures, detail in bright cores |
 | `combine`, `emission` | LRGB, narrowband, blend modes, pixel math, continuum subtraction |
 | `adjust`, `masking`, `stars` | Curves and other adjustments, masks, star repair |
 | `measure`, `inspection` | Star shapes, noise, and what the stars say about the optics |

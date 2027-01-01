@@ -46,6 +46,8 @@ def starless(image: Image, job: Job, ends: bool) -> Image:
                 run.job.cancel()
             shared = _Shared()
             run = _last = _Run(ref(image), shared, _pool.submit(_made, image, shared))
+        elif run.found.done():
+            job.log("The stars were removed already, for the preview")
         run.job.waiting = job
     if ends:
         job.on_cancel(run.job.cancel)

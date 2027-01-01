@@ -48,4 +48,6 @@ def passes(s: Morphology) -> list[Any]:
     if s.shape == "square":
         return [np.array([r]), np.zeros(s.size, np.int64)]
     down = np.arange(-r, r + 1)
+    if s.shape == "star":
+        return [r - np.abs(down)]
     return [np.sqrt((r + 0.25) ** 2 - down**2).astype(np.int64)]

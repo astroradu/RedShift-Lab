@@ -10,7 +10,7 @@ class Morphology(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     mode: Literal["erosion", "dilation"]
-    shape: Literal["round", "square"]
+    shape: Literal["round", "square", "star"]
     size: Annotated[int, Field(ge=3, le=31)]
     iterations: Annotated[int, Field(ge=1, le=10)]
     amount: Annotated[float, Field(ge=0, le=1)]

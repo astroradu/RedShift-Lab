@@ -56,3 +56,7 @@ class ImageStore:
 
 
 store = ImageStore()
+
+
+def rewound(entry: OpenImage, count: int) -> OpenImage:
+    return entry

@@ -21,6 +21,7 @@ _CLEAR = 15.0
 _CLIPPED = 0.7
 _BROKEN = 0.03
 _WIDEST = 60
+_STEEP = 0.85
 
 
 class Measured(NamedTuple):
@@ -77,7 +78,7 @@ def measure(planes: list[Pixels], stars: list[Stars | None], match_stars: bool, 
     for_rows(len(places), lambda a, b: kernels.discs(whole, places, noise / _BROKEN, _WIDEST, radii, a, b))
     radii = np.where(radii > 0, radii + 1, 0)
     job.progress(1)
-    return Measured(narrow, alike, above, skies[0], noise, scales, count, error, places, radii, _burned(planes, tops, max(widths)), missing, matched)
+    return Measured(narrow, alike, above, skies[0], noise, scales, count, error, places, radii, _burned(planes, tops, skies, max(widths)), missing, matched)
 
 
 def _places(stars: list[Stars | None]) -> Numbers:
@@ -85,10 +86,12 @@ def _places(stars: list[Stars | None]) -> Numbers:
     return found.places if found else np.empty((0, 2))
 
 
-def _burned(planes: list[Pixels], tops: list[float], fwhm: float) -> Pixels:
+def _burned(planes: list[Pixels], tops: list[float], skies: list[float], fwhm: float) -> Pixels:
     clipped: Pixels = np.zeros_like(planes[0])
-    for plane, top in zip(planes, tops, strict=True):
-        clipped[plane >= 0.95 * top] = 1
+    steps = int(np.ceil(_RADIUS * fwhm))
+    for plane, top, sky in zip(planes, tops, skies, strict=True):
+        bright = 0.95 * top
+        kernels.mark_stars(plane, bright, sky + _STEEP * (bright - sky), steps, clipped)
     out: Pixels = np.empty_like(clipped)
     for_rows(len(out), lambda a, b: highest(clipped, int(np.ceil(1.5 * fwhm)), out, a, b))
     return blur(out, 1.0)

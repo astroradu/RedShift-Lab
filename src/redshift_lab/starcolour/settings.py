@@ -3,7 +3,7 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 STAR_COLOUR = "starcolour"
-VERSION = "1.0"
+VERSION = "1.1"
 
 type Share = Annotated[float, Field(ge=0, le=1)]
 type Wavelength = Annotated[float, Field(ge=400, le=800)]

@@ -5,7 +5,7 @@ import structlog
 from numpy.typing import NDArray
 
 from redshift_lab.combine.line import missing_in
-from redshift_lab.denoise import ai, groups, stars
+from redshift_lab.denoise import ai, clear, groups, stars, window
 from redshift_lab.denoise.noise import SIZE, Level, Missing, Spectrum, spectrum_of
 from redshift_lab.denoise.pyramid import SCALES, on_scales
 from redshift_lab.denoise.settings import Denoise
@@ -29,6 +29,7 @@ class Measured(NamedTuple):
     spectra: Spectrum
     missing: Missing
     shape: stars.Shape | None
+    clear: clear.Clear
 
     @property
     def deviation(self) -> float:
@@ -49,7 +50,7 @@ def measure(image: Image, job: Job) -> Measured:
         raise ValueError("There is no noise to remove in this image")
     spectra = np.maximum(spectra, _FAINTEST)
     job.progress(0.6)
-    measured = Measured(levels, spectra, missing, stars.shape_of(image))
+    measured = Measured(levels, spectra, missing, stars.shape_of(image), clear.Clear())
     job.log(f"Noise of the sky {measured.deviation:.3g}")
     job.progress(1)
     return measured
@@ -85,6 +86,18 @@ def _removed(
         sky = np.array([level.sky for level in measured.levels], np.float32)
         before = np.where(gone, sky[:, None, None], before)
     planes = _mixed(before, measured.levels)
+    clean = settings.method == "clean"
+    light = np.zeros_like(planes)
+    if clean:
+        job.log("Measuring the clear stars")
+        height_, width_ = before.shape[1:]
+        found, noise = measured.clear.of(image)
+        if any(found):
+            light = clear.light(before, found, noise, measured.levels, Area(left, top, width_, height_))
+            planes = _mixed(before, measured.levels, light)
+        else:
+            job.log("Too few clear stars to know their shape: none is taken out before filtering")
+        job.check()
     kept, scales = np.zeros_like(planes), 0.02
     if settings.protect_stars and measured.shape is None:
         job.log("Too few clear stars to know their shape: faint ones aren't protected")
@@ -102,11 +115,17 @@ def _removed(
         end = scales + (1 - scales) * 0.25**scale
         begin = scales + (1 - scales) * 0.25 ** (scale + 1) if scale < SCALES - 1 else scales
         with job.within(begin, end):
-            return groups.filtered(noisy, spectra, boost, job, card)
+            if not clean:
+                return groups.filtered(noisy, spectra, boost, job, card)
+            with job.within(0, 0.5):
+                draft = groups.filtered(noisy, spectra, boost, job, card)
+            with job.within(0.5, 1):
+                return window.smoothed(noisy, draft, spectra, boost, job, card)
 
     out = on_scales(planes - kept, measured.spectra, work) + kept
     if len(out) == 3:
         out = np.einsum("dc,dyx->cyx", _COLOURS.astype(np.float32), out)
+    out += light
     out = before - np.stack([level.back(plane) for level, plane in zip(measured.levels, out, strict=True)])
     if gone is not None:
         out[:, gone] = 0
@@ -119,8 +138,10 @@ def _filled(plane: Pixels, missing: NDArray[np.bool_]) -> Pixels:
     return out
 
 
-def _mixed(planes: Pixels, levels: tuple[Level, ...]) -> Pixels:
+def _mixed(planes: Pixels, levels: tuple[Level, ...], without: Pixels | None = None) -> Pixels:
     even = np.stack([level.even(plane) for level, plane in zip(levels, planes, strict=True)])
+    if without is not None:
+        even -= without
     if len(even) == 1:
         return even
     out: Pixels = np.einsum("dc,cyx->dyx", _COLOURS.astype(np.float32), even)

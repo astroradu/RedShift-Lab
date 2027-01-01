@@ -13,6 +13,7 @@ from redshift_lab.adjust.settings import (
     Histogram,
     Levels,
     Light,
+    SelectiveColor,
 )
 from redshift_lab.imaging.image import Pixels
 
@@ -20,6 +21,7 @@ type Points = list[tuple[float, float]]
 
 _TINY = np.float32(1e-6)
 _GREY = np.float32(1e-4)
+_COLOURFUL = (2.0, 10.0)
 _GAMMA = 2.2
 _KNEE = 0.6
 _LUMINANCE = np.array([0.2126, 0.7152, 0.0722], np.float32)
@@ -226,6 +228,10 @@ def _lab_curves(c: Pixels, s: Curves) -> Pixels:
         now: Pixels = (np.hypot(a, b) / np.float32(C_SPAN)).astype(np.float32, copy=False)
         factor = np.where(now > _GREY, curve(now, s.cie_c) / np.maximum(now, _GREY), 1)
         a, b = a * factor, b * factor
+    return _from_lab(root, a, b)
+
+
+def _from_lab(root: Pixels, a: Pixels, b: Pixels) -> Pixels:
     roots = np.stack([root + a / 500, root, root - b / 200])
     cubes = np.where(roots > np.cbrt(_DARK), roots**3, (roots - np.float32(16 / 116)) / np.float32(7.787))
     light, grey = np.tensordot(_RGB, cubes, 1), cubes[1]
@@ -325,6 +331,24 @@ def green_magenta(c: Pixels, s: GreenMagenta) -> Pixels:
             green = g * (1 - a * (1 - np.minimum(r + b, 1)))
     out: Pixels = np.stack([r, green, b])
     return as_light(out, c) if s.keep_lightness else out
+
+
+def selective_color(c: Pixels, s: SelectiveColor) -> Pixels:
+    if len(c) == 1 or not (s.shift or s.saturation or s.lightness):
+        return c
+    away = np.abs(np.mod(hue_place(c) * 360 + np.float32(120 - s.hue + 180), 360) - 180)
+    fade = max(s.width * s.softness, 1e-3)
+    near = _smoothstep(0, 1, (np.float32(s.width / 2 * (1 + s.softness)) - away) / np.float32(fade))
+    root, a, b = lab(c)
+    near = near * _smoothstep(*_COLOURFUL, np.hypot(a, b))
+    light = np.float32(1.16) * root - np.float32(0.16)
+    lighter = np.float32(s.lightness / 100) * near * (1 - light)
+    factor = (1 + np.float32(s.saturation / 100) * near) * (1 + lighter)
+    turn = np.float32(np.radians(s.shift)) * near
+    cos, sin = np.cos(turn) * factor, np.sin(turn) * factor
+    done = _from_lab(root + light * lighter / np.float32(1.16), a * cos - b * sin, a * sin + b * cos)
+    out: Pixels = np.where(near > 0, done, c)
+    return out
 
 
 def colorize(grey: Pixels, s: Colorize) -> Pixels:

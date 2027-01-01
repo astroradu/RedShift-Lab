@@ -10,6 +10,7 @@ from redshift_lab.adjust.settings import (
     HistogramStep,
     Levels,
     LightStep,
+    SelectiveStep,
     Step,
 )
 from redshift_lab.adjust.surroundings import level_of, rows_of, surroundings
@@ -49,6 +50,8 @@ def adjust(
                 done = maths.light(c, base, step.settings)
             case GreenMagentaStep():
                 done = maths.green_magenta(c, step.settings)
+            case SelectiveStep():
+                done = maths.selective_color(c, step.settings)
         out[:, y0:y1] = blend(pixels[:, y0:y1], done, weights, y0)
 
     for_rows(height, work, least=16)

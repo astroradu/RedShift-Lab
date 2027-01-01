@@ -143,6 +143,15 @@ class Colorize(_Settings):
     blue: Unit
 
 
+class SelectiveColor(_Settings):
+    hue: float = Field(ge=0, lt=360)
+    width: float = Field(ge=5, le=180)
+    softness: Unit
+    shift: float = Field(ge=-180, le=180)
+    saturation: Percent
+    lightness: Percent
+
+
 class CurvesStep(BaseModel):
     type: Literal["curves"]
     settings: Curves
@@ -174,8 +183,13 @@ class ColorizeStep(BaseModel):
     look: Levels | None = None
 
 
-Step = CurvesStep | HistogramStep | GhsStep | LightStep | GreenMagentaStep | ColorizeStep
+class SelectiveStep(BaseModel):
+    type: Literal["selective"]
+    settings: SelectiveColor
+
+
+Step = CurvesStep | HistogramStep | GhsStep | LightStep | GreenMagentaStep | ColorizeStep | SelectiveStep
 type Adjustment = Annotated[Step, Field(discriminator="type")]
-ADJUSTMENTS = frozenset(("curves", "histogram", "ghs", "light", "greenmagenta", "colorize"))
+ADJUSTMENTS = frozenset(("curves", "histogram", "ghs", "light", "greenmagenta", "colorize", "selective"))
 _adapter: TypeAdapter[Step] = TypeAdapter(Adjustment)
 validate = _adapter.validate_python

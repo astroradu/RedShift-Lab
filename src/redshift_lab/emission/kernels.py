@@ -86,3 +86,47 @@ def leftover(result: Any, smooth: Any, places: Any, radii: Any, out: Any, n0: in
                     total += d * d
                     count += 1
         out[n] = (total / count) ** 0.5 if count else 0.0
+
+
+@kernel
+def mark_stars(plane: Any, bright: float, most: float, steps: int, out: Any) -> None:
+    height, width = plane.shape
+    seen = np.zeros((height, width), np.int32)
+    done = np.zeros((height, width), np.bool_)
+    places = np.empty(height * width, np.int64)
+    patch = 0
+    for start in range(height * width):
+        if done[start // width, start % width] or not plane[start // width, start % width] >= bright:
+            continue
+        patch += 1
+        places[0] = start
+        seen[start // width, start % width] = patch
+        first, size = 0, 1
+        while first < size:
+            y, x = places[first] // width, places[first] % width
+            done[y, x] = True
+            first += 1
+            for j in range(max(y - 1, 0), min(y + 2, height)):
+                for i in range(max(x - 1, 0), min(x + 2, width)):
+                    if seen[j, i] != patch and plane[j, i] >= bright:
+                        seen[j, i] = patch
+                        places[size] = j * width + i
+                        size += 1
+        first, last = 0, size
+        for step in range(steps):
+            end = last
+            for n in range(first, last):
+                y, x = places[n] // width, places[n] % width
+                for j in range(max(y - 1, 0), min(y + 2, height)):
+                    for i in range(max(x - 1, 0), min(x + 2, width)):
+                        if seen[j, i] != patch and (step % 2 or j == y or i == x):
+                            seen[j, i] = patch
+                            places[end] = j * width + i
+                            end += 1
+            first, last = last, end
+        around = np.empty(last - first, np.float32)
+        for n in range(first, last):
+            around[n - first] = plane[places[n] // width, places[n] % width]
+        if around.size and np.median(around) < most:
+            for n in range(size):
+                out[places[n] // width, places[n] % width] = 1

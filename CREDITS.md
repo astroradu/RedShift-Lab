@@ -12,8 +12,8 @@
 
 ## Curves for the colour calibration
 - Sensors: the charts in ZWO's ASI294 manual.
-- Filters: the passbands published by Baader, Antlia, ZWO, Optolong, Astronomik and Chroma.
-- White references: Kinney and others 1996, and the Sun from CALSPEC, both from STScI.
+- Filters: the passbands published by Baader, Antlia, ZWO, Optolong, Astronomik, ToupTek and Chroma.
+- White references: Polletta and others 2007, with the data of LePhare, and the Sun from CALSPEC of STScI.
 
 ## Programs of others
 None of these are included. The code only runs them if you have installed them yourself, under their own licenses.
@@ -23,5 +23,5 @@ None of these are included. The code only runs them if you have installed them y
 
 ## Ideas and formats of others
 These programs are neither included nor run, and none of their code is used.
-- [Siril](https://siril.org): its Dynamic PSF tool gave the idea for the table of star profiles.
+- [Siril](https://siril.org): its Dynamic PSF tool gave the idea for the table of star profiles, and its [Rotational Gradient](https://siril.readthedocs.io/en/latest/processing/rgradient.html) for the process of that name, whose formula follows its documentation.
 - [PixInsight](https://pixinsight.com): its published XISF 1.0 specification is what the reading and writing of XISF files follows.

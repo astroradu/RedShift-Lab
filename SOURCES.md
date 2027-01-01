@@ -48,13 +48,14 @@ The first two match the backgrounds of overlapping images. The next two tell the
 - Guglielmetti, Fischer and Dose 2009, [Background-Source Separation in astronomical images with Bayesian probability theory (I): the method](https://arxiv.org/abs/0903.2342)
 - Popowicz and Smolka 2015, [A method of complex background estimation in astronomical images](https://arxiv.org/abs/1608.02700)
 - Baek, Park, Ahn and Choo 2015, [Baseline correction using asymmetrically reweighted penalized least squares smoothing](https://doi.org/10.1039/C4AN01061B)
-- [GraXpert](https://github.com/Steffenhir/GraXpert). Its RBF method was what ours had to beat, and its AI model is a choice in the window.
+- [GraXpert](https://github.com/Steffenhir/GraXpert). Its RBF method was what ours had to beat, and its AI models do the work in GraXpert background and GraXpert denoise.
 
 ## Noise reduction
 
 - Dabov, Foi, Katkovnik and Egiazarian 2007, [Image Denoising by Sparse 3-D Transform-Domain Collaborative Filtering](https://webpages.tuni.fi/foi/GCF-BM3D/). Filtering similar patches together.
 - Mäkinen, Azzari and Foi 2020, [Collaborative Filtering of Correlated Noise: Exact Transform-Domain Variance for Improved Shrinkage and Patch Matching](https://webpages.tuni.fi/foi/papers/Ymir-Collaborative_Filtering_of_Correlated_Noise-TIP.pdf). Noise that isn't the same at all sizes, as in a stack.
 - Pierazzo, Morel and Facciolo 2017, [Multi-Scale DCT Denoising](https://www.ipol.im/pub/art/2017/201/). Working on several scales and putting them together.
+- Pierazzo and Facciolo 2017, [Data Adaptive Dual Domain Denoising](https://www.ipol.im/pub/art/2017/203/). Filtering every pixel again in a large window that follows a draft, which is the last step of Clean. It builds on the dual domain filter of Knaus and Zwicker.
 - Kong, Zhang and Yang 2025, [Efficient Image Denoising Using Global and Local Circulant Representation](https://arxiv.org/abs/2508.10307)
 - Zackay and Ofek 2017, [How to coadd images? II. A coaddition image that is optimal for any purpose in the background dominated noise limit](https://arxiv.org/abs/1512.06879). Finding faint stars by their shape.
 - Zhang, Fadili, Starck and Olivo-Marin 2007, [Multiscale Variance-stabilizing Transform for Mixed-Poisson-Gaussian Processes and its Applications in Bioimaging](https://hal.archives-ouvertes.fr/hal-00196131). Noise that grows with brightness.
@@ -86,7 +87,7 @@ The first two match the backgrounds of overlapping images. The next two tell the
 - Payne and Cranfield, [Generalized Hyperbolic Stretch](https://ghsastro.co.uk/). The formulas of the GHS stretch.
 - Paris, Hasinoff and Kautz 2011, [Local Laplacian Filters](https://people.csail.mit.edu/hasinoff/pubs/ParisEtAl11-lapfilters.pdf). HDR combine without halos.
 - Aubry, Paris, Hasinoff, Kautz and Durand 2014, [Fast Local Laplacian Filters](https://doi.org/10.1145/2629645). The quick version, which HDR combine uses.
-- He, Sun and Tang 2013, [Guided Image Filtering](https://people.csail.mit.edu/kaiming/publications/pami12guidedfilter.pdf). Shadows and Highlights in Light & Color.
+- He, Sun and Tang 2013, [Guided Image Filtering](https://people.csail.mit.edu/kaiming/publications/pami12guidedfilter.pdf). Shadows and Highlights in Light & color.
 
 ## Star colours and colour calibration
 
@@ -95,8 +96,8 @@ The first two match the backgrounds of overlapping images. The next two tell the
 - De Angeli and others 2026, [Gaia Data Release 4: BP/RP spectra calibration and catalogue](https://arxiv.org/abs/2612.18888)
 - Montegriffo and others 2026, [Gaia Data Release 4: External calibration of BP/RP low-resolution spectroscopic data](https://arxiv.org/abs/2612.03817)
 - Bellazzini and others 2026, [Gaia Data Release 4: Synthetic photometry from Gaia BP/RP spectra and the Gaia-DR4 Synthetic Photometry Catalogue](https://arxiv.org/abs/2612.05304). This and the two above helped to choose which data to use.
-- Kinney and others 1996, [Template Ultraviolet to Near-Infrared Spectra of Star-forming Galaxies and Their Application to K-Corrections](https://doi.org/10.1086/177583). The galaxy that counts as white.
-- Lupton and others 2004, [Preparing Red-Green-Blue Images from CCD Data](https://arxiv.org/abs/astro-ph/0312483). Stretching stars without losing their colour, and burned-out cores.
+- Polletta and others 2007, [Spectral Energy Distributions of Hard X-ray selected AGNs in the XMDS Survey](https://arxiv.org/abs/astro-ph/0703255). Its spiral galaxies, averaged, count as white.
+- Lupton and others 2004, [Preparing Red-Green-Blue Images from CCD Data](https://arxiv.org/abs/astro-ph/0312483). Stretching stars without losing their colour, and burned-out cores. Also the stretch of Automatic stretch and enhance.
 
 ## Narrowband combine
 
@@ -125,6 +126,12 @@ The first two match the backgrounds of overlapping images. The next two tell the
 
 The catalogues are listed in [CREDITS.md](CREDITS.md).
 
+## Comet rotational gradient
+
+- Larson and Sekanina 1984, [Coma morphology and dust-emission pattern of periodic Comet Halley. I. High-resolution images taken at Mount Wilson in 1910](https://articles.adsabs.harvard.edu/pdf/1984AJ.....89..571L). The method itself.
+- Samarasinha and Larson 2014, [Image Enhancement Techniques for Quantitative Investigations of Morphological Features in Cometary Comae: A Comparative Study](https://arxiv.org/abs/1406.0033). What the method is good for, and what it can make up.
+- Siril, [Rotational Gradient](https://siril.readthedocs.io/en/latest/processing/rgradient.html). The idea for this process came from this tool, and the formula follows its documentation.
+
 ## XISF files
 
 - PixInsight, [XISF Version 1.0 Specification](https://pixinsight.com/doc/docs/XISF-1.0-spec/XISF-1.0-spec.html). The file format, so that XISF files can be opened and saved.
@@ -142,7 +149,8 @@ These are part of the common knowledge of the field. The app uses the method, an
 - Cook 1986, [Stochastic Sampling in Computer Graphics](https://doi.org/10.1145/7529.8927). Spreading the samples of the background.
 - Fritsch and Butland 1984, [A Method for Constructing Local Monotone Piecewise Cubic Interpolants](https://doi.org/10.1137/0905021). Curves that don't overshoot.
 - Zuiderveld 1994, [Contrast Limited Adaptive Histogram Equalization](https://doi.org/10.1016/B978-0-12-336156-1.50061-6). Local histogram equalization.
-- Van Herk 1992, [A fast algorithm for local minimum and maximum filters on rectangular and octagonal kernels](https://doi.org/10.1016/0167-8655%2892%2990069-C). Morphology.
+- Van Herk 1992, [A fast algorithm for local minimum and maximum filters on rectangular and octagonal kernels](https://doi.org/10.1016/0167-8655%2892%2990069-C). Morphology and Dark structures.
+- He, Sun and Tang 2013, [Guided Image Filtering](https://doi.org/10.1109/TPAMI.2012.213). HDR detail.
 
 ## Tested or read, and not used
 

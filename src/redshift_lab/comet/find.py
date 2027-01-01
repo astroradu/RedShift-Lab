@@ -319,12 +319,17 @@ def _measure(
 
 def centre_near(path: File, place: tuple[float, float], sigma: float) -> tuple[float, float]:
     grey, shift = grey_of(read_redshift(path).raw)
+    x, y = centre_on(grey, (place[0] - shift, place[1] - shift), sigma)
+    return x + shift, y + shift
+
+
+def centre_on(grey: Pixels, place: tuple[float, float], sigma: float) -> tuple[float, float]:
     x, y = place
     for size in (sigma, max(sigma / 2, 2.0)):
-        cx, cy, clear = kernels.centre(grey, x - shift, y - shift, size, 40)
-        if clear < _CLEAR or np.hypot(cx + shift - place[0], cy + shift - place[1]) > 2 * sigma:
+        cx, cy, clear = kernels.centre(grey, x, y, size, 40)
+        if clear < _CLEAR or np.hypot(cx - place[0], cy - place[1]) > 2 * sigma:
             break
-        x, y = float(cx + shift), float(cy + shift)
+        x, y = float(cx), float(cy)
     return x, y
 
 

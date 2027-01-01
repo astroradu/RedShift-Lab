@@ -24,6 +24,8 @@ _LEAST_SPECTRA = 30
 _SURE = 0.05
 _ODD = 1.0
 _UNKNOWN = (0.03, 0.12)
+_ALIKE = 0.6
+_HOTTEST = -0.6
 _COOL = (0.7, 2.0)
 _NATURAL = StarColour.model_construct(filters="broadband", camera="mono", bands=((590, 690), (490, 580), (420, 510)))
 
@@ -45,6 +47,8 @@ class Fit(NamedTuple):
     gains: Numbers
     stars: int
     error: float
+    colours: Numbers
+    off: Numbers
 
 
 def measure(entry: OpenImage, job: Job) -> Measured:
@@ -108,6 +112,10 @@ def expected(colours: Numbers, spectra: Numbers, response: Numbers, wanted: Numb
     at = np.array([np.median(colours[g]) for g in groups])
     values = np.stack([np.median(logs[g], axis=0) for g in groups])
     out: Numbers = np.stack([np.interp(wanted, at, v) for v in values.T], 1)
+    near = at < at[0] + _ALIKE
+    if near.sum() > 1:
+        slope = np.polyfit(at[near], values[near], 1)[0]
+        out += np.minimum(np.maximum(wanted, _HOTTEST) - at[0], 0)[:, None] * slope
     return out
 
 
@@ -131,7 +139,7 @@ def fitted(measured: Measured, settings: StarColour) -> Fit:
         middle, off = _at(measured.gaia[use], apart, _colour_of_white(measured, settings))
     error = 1.2533 * 1.4826 * np.median(np.abs(off), axis=0).max() / use.sum() ** 0.5
     gains = np.exp(middle) / bands.white(settings)
-    return Fit(gains / gains.mean(), int(use.sum()), float(error))
+    return Fit(gains / gains.mean(), int(use.sum()), float(error), measured.gaia[use], middle - apart)
 
 
 def _colour_of_white(measured: Measured, settings: StarColour) -> float:
